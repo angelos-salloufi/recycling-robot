@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101617">
+  <title>Conveyor Sort Lab</title>
+  <link rel="stylesheet" href="app/style.css">
+  <script defer src="app/sorter.js"></script>
+  <script defer src="assets/cutouts.js"></script>
+  <script defer src="assets/belt-extras.js"></script>
+  <script defer src="vendor/ort.js"></script>
+  <script defer src="assets/weights.js"></script>
+  <script defer src="assets/poses.js"></script>
+  <script defer src="assets/belt-model.js"></script>
+  <script defer src="app/inference.js"></script>
+  <script defer src="app/photo-belt.js"></script>
+  <script defer src="app/demo.js"></script>
+  <script defer src="vendor/jszip.min.js"></script>
+  <script defer src="assets/sample.js"></script>
+  <script defer src="app/studio.js"></script>
+  <script defer src="app/vision.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead"><h1>Conveyor Sort Lab</h1></header>
+
+    <nav class="tabs" aria-label="Workspace">
+      <button data-view="belt" aria-pressed="true">Sorter simulation</button>
+      <button data-view="studio" aria-pressed="false">Dataset studio</button>
+      <button data-view="photos" aria-pressed="false">Photo detection</button>
+    </nav>
+    <div id="studio" class="view layout" hidden>
+      <section class="panel">
+        <header class="panel-head"><h2 id="dataset-tool">Conveyor preview</h2><span class="mono" id="scene-number"></span></header>
+        <canvas id="scene" width="960" height="432" aria-label="Waste photo cutouts on a generated belt with ground-truth labels"></canvas>
+        <div class="scene-controls">
+          <label><input id="show-boxes" type="checkbox" checked> Ground-truth boxes</label>
+          <div class="transport"><button id="cycle">Play scenes</button><button id="previous">Previous</button><button id="next">Next scene →</button></div>
+        </div>
+        <div id="objects" class="legend"></div>
+      </section>
+      <aside class="right-column">
+        <section class="panel">
+          <header class="panel-head"><h2>YOLO export</h2><span class="mono" id="resolution"></span></header>
+          <div class="tool-body export">
+          <label>Source <select id="source"><option value="photo">Photo cutouts</option><option value="classic">Procedural shapes</option></select></label>
+          <label id="spacing-control">Spacing <select id="spacing"><option value="mixed">Mixed</option><option value="close">Overlapping</option><option value="even">Separated</option></select></label>
+          <label>Images <select id="count"><option>20</option><option selected>100</option><option>500</option><option>1000</option><option>2000</option></select></label>
+          <label>Random seed <input type="number" id="seed" min="0" max="4294967295" value="403" required></label>
+          <button class="primary" id="generate">Download ZIP</button>
+          <p id="progress" role="status">80% training · 10% validation · 10% test</p>
+          <button hidden id="cancel-export">Cancel export</button>
+          </div>
+        </section>
+        <section class="panel"><div class="tool-body"><p id="method"></p></div></section>
+      </aside>
+    </div>
+    <section class="view panel" id="belt" aria-label="Sorter simulation">
+      <div class="controls">
+        <select id="scenario" aria-label="Scenario">
+          <option value="waste">Mixed waste</option>
+          <option value="touching">Touching items</option>
+          <option value="unseen">Unseen cans</option>
+          <option value="rush">Crowded feed</option>
+        </select>
+        <label class="metal"><input type="checkbox" checked id="sensor"> Simulated inductive sensor</label>
+        <div class="transport">
+          <button id="reset" type="button">Reset</button>
+          <button id="play" disabled class="primary" type="button">Loading YOLO…</button>
+        </div>
+      </div>
+      <canvas id="camera" width="960" height="384" role="img" aria-label="A simulated gripper sorts bottles and cans and lets other items pass."></canvas>
+      <div class="metrics" aria-label="Results">
+        <span>Sorted <strong id="sorted">0</strong></span>
+        <span>Bypassed <strong id="bypassed">0</strong></span>
+        <span>Missed <strong id="missed">0</strong></span>
+        <span hidden id="wrong-result">Wrong bin <strong id="wrong">0</strong></span>
+      </div>
+    </section>
+    <div class="view" id="photos" hidden>
+      <section class="panel">
+        <header class="panel-head"><h2 id="photo-tool">Photo detection</h2><span class="mono">Bottles and cans</span></header>
+        <div class="tool-body">
+          <label>Choose a photo
+            <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          </label>
+          <button id="sample">Try sample photo</button>
+          <label>Minimum score <output id="score-value">45%</output>
+            <input type="range" id="threshold" min="5" max="90" value="45" step="5">
+          </label>
+          <canvas hidden id="preview" aria-label="Photograph with predicted object boxes"></canvas>
+          <p id="prediction" role="status">Photos stay on this computer.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
